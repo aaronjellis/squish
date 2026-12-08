@@ -232,6 +232,10 @@ async function run(){
   t = await tryEngine("imageDecode",await fx("fx.heic","image/heic"),{quality:"80",resize:"0.5"},"jpg");
   const dHeic = t.r instanceof Blob ? await decode(t.r) : null;
   ok("heic → jpg honors resize and type", t.r?.type==="image/jpeg" && dHeic && dHeic.w===24, t.err?String(t.err.message):(dHeic?`${dHeic.w}×${dHeic.h}`:""));
+  const jpgBytes=await (await fx("fx.jpg","image/jpeg")).arrayBuffer();
+  t = await tryEngine("imageDecode",new File([jpgBytes],"renamed.heic",{type:"image/heic"}),{},"png");
+  const dMis = t.r instanceof Blob ? await decode(t.r) : null;
+  ok("a JPEG named .heic still converts", t.r?.type==="image/png" && dMis && dMis.w===48, t.err?String(t.err.message):"");
   t = await tryEngine("imageDecode",new File([new Uint8Array([1,2,3,4,5])],"bad.heic",{type:"image/heic"}),{},"png");
   ok("a corrupt HEIC fails with a plain message", t.err && /couldn't/i.test(t.err.message), String(t.err?.message));
   group("JPEG XL");

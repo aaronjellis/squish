@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A JPEG, PNG, or WebP saved with a `.heic` extension (iOS does this when
+  you share or export a photo) now converts. Squish checks for the HEIC
+  `ftyp` header and hands other files to the browser's own decoder.
+
 ## 1.3.0 (2026-10-18)
 
 JPEG to JPEG XL without losing a pixel, and back.

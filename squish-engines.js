@@ -153,6 +153,15 @@
       const img=await jxlDecode(buf,onP);return canvasFromRgba(img.data,img.width,img.height);
     }
     if(from==="heic"){
+      // iOS often saves or shares a JPEG under a .heic name. Real HEIC starts with an "ftyp" box;
+      // anything else goes to the browser's own decoder.
+      const head=new Uint8Array(buf,0,Math.min(12,buf.byteLength));
+      const isIso=head.length>=8&&String.fromCharCode(head[4],head[5],head[6],head[7])==="ftyp";
+      if(!isIso&&typeof createImageBitmap==="function"){
+        try{const bmp=await createImageBitmap(new Blob([buf]));
+          const c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;c.getContext("2d").drawImage(bmp,0,0);if(bmp.close)bmp.close();return c;}
+        catch(e){/* not a browser-readable image either; fall through to the HEIC error */}
+      }
       const mod=await loadLib("heif",onP);
       if(!libheifReady)libheifReady=mod.default();
       const libheif=await libheifReady;
